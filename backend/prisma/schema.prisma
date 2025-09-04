@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContractType {
+  locaçao
+  venda
+  prestaçao_de_serviços
+}
+
+enum ContractStatus {
+  draft
+  completed
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String
+  password  String
+  contracts Contract[]
+}
+
+model Contract {
+  id            String       @id @default(cuid())
+  type          ContractType @default(prestaçao_de_serviços)
+  partyAName    String
+  partyACpfCnpj Int
+  partyAAddress String
+  partyBName    String
+  partyBCpfCnpj Int
+  partyBAddress String
+  amount        Decimal      @default(0.00) @db.Decimal(10, 2)
+
+  user User @relation(fields: [userId], references: [id])
+
+  status    ContractStatus @default(draft)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  userId    String
+}
