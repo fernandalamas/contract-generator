@@ -37,6 +37,8 @@ model Contract {
   partyBCpfCnpj Int
   partyBAddress String
   amount        Decimal      @default(0.00) @db.Decimal(10, 2)
+  startDate     DateTime
+  endDate       DateTime
 
   user User @relation(fields: [userId], references: [id])
 

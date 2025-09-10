@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express"
 import jwt from "jsonwebtoken"
-
-import { UserType } from "../types/user.type"
+import { AppError } from "../utils/app.error"
+import { authConfig } from "../config/auth"
 
 function authMiddleware(req: Request, res: Response, next: NextFunction) {
 
@@ -9,18 +9,18 @@ function authMiddleware(req: Request, res: Response, next: NextFunction) {
     const token = req.headers.authorization?.split(" ")[1]
 
     if (!token) {
-        return res.status(401).send("Acesso negado.")
+        throw new AppError("Token não fornecido.", 401)
     }
 
     try {
         // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string)
+        const decoded = jwt.verify(token, authConfig.jwtSecret)
         req.user = decoded
 
         next()
 
     } catch (error) {
-        return res.status(403).send("Token inválido.")
+        throw new AppError("Token inválido.", 401)
     }
 
 }
