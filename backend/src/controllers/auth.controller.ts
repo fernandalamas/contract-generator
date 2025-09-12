@@ -2,25 +2,14 @@ import { Request, Response } from "express"
 import { prisma } from "../database/prisma"
 import { AppError } from "../utils/app.error"
 import { authConfig } from "../config/auth"
-import z from "zod"
 import { hash, compare } from "bcrypt"
 import jwt from "jsonwebtoken"
 
 class AuthController {
     async signup(req: Request, res: Response) {
-        const signupSchema = z.object({
-            name: z.string().min(1, 'Informe seu nome.'),
-            email: z.email('Informe um e-mail válido.'),
-            password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
-            passwordConfirm: z.string().min(6, 'A confirmação da senha deve ter pelo menos 6 caracteres.')
-        }).refine((data) => data.password === data.passwordConfirm, {
-            message: 'As senhas não coincidem.',
-            path: ['passwordConfirm']
-        })
-
-        // Validate data
-        const { name, email, password } = signupSchema.parse(req.body)
-
+        console.log(req.body) // <--- Adicione isso
+        // Get data
+        const { name, email, password } = req.body
 
         // Check if user already exists
         const userExists = await prisma.user.findUnique({
@@ -45,14 +34,8 @@ class AuthController {
     }
 
     async signin(req: Request, res: Response) {
-        // Criteria to validate input
-        const signinSchema = z.object({
-            email: z.email('Informe um e-mail válido.'),
-            password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.')
-        })
-
-        // Validate data
-        const { email, password } = signinSchema.parse(req.body)
+        // Get data
+        const { email, password } = req.body
 
         // Get user from database
         const user = await prisma.user.findUnique({
