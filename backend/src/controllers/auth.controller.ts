@@ -1,5 +1,5 @@
 import { Request, Response } from "express"
-import { prisma } from "../database/prisma"
+import { prisma } from "../lib/prisma"
 import { AppError } from "../utils/app.error"
 import { authConfig } from "../config/auth"
 import { hash, compare } from "bcrypt"
@@ -7,7 +7,6 @@ import jwt from "jsonwebtoken"
 
 class AuthController {
     async signup(req: Request, res: Response) {
-        console.log(req.body) // <--- Adicione isso
         // Get data
         const { name, email, password } = req.body
 
@@ -57,7 +56,7 @@ class AuthController {
 
         // Generate JWT token
         const token = jwt.sign(
-            { sub: user.id },
+            { id: user.id },
             jwtSecret,
             { expiresIn: jwtExpiration }
         )
