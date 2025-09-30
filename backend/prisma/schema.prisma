@@ -10,13 +10,8 @@ datasource db {
 
 enum ContractType {
   locaçao
-  compra_e_venda
-  prestaçao_de_serviços
-}
-
-enum ContractStatus {
-  rascunho
-  concluído
+  compra_venda
+  prestaçao_serviços
 }
 
 model User {
@@ -28,22 +23,25 @@ model User {
 }
 
 model Contract {
-  id            String       @id @default(cuid())
-  type          ContractType @default(prestaçao_de_serviços)
-  partyAName    String
-  partyACpfCnpj String
-  partyAAddress String
-  partyBName    String
-  partyBCpfCnpj String
-  partyBAddress String
-  amount        Decimal      @default(0.00) @db.Decimal(10, 2)
-  startDate     DateTime
-  endDate       DateTime
+  id              String       @id @default(cuid())
+  type            ContractType
+  partyAName      String
+  partyACpfCnpj   String
+  partyAAddress   String
+  partyBName      String
+  partyBCpfCnpj   String
+  partyBAddress   String
+  amount          Decimal      @default(0.00) @db.Decimal(10, 2)
+  paymentTerms    String
+  startDate       DateTime
+  endDate         DateTime?
+  itemDescription String?
+  propertyAddress String?
 
   user User @relation(fields: [userId], references: [id])
 
-  status    ContractStatus @default(rascunho)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-  userId    String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  userId       String
+  contractText String   @db.Text
 }
